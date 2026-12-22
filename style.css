@@ -1,0 +1,46 @@
+/* Pantalla de selección de protocolos */
+.protocol-header {
+  text-align: center;
+  margin-bottom: 14px;
+}
+.protocol-header h2 {
+  font-size: 1.15rem;
+  color: var(--text);
+}
+.protocol-header p {
+  font-size: 0.78rem;
+  color: var(--accent);
+  margin-top: 4px;
+}
+.protocol-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.protocol-card {
+  background: var(--panel);
+  border: 1px solid #334155;
+  color: var(--text);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, transform 0.1s;
+}
+.protocol-card:active {
+  transform: scale(0.98);
+  border-color: var(--accent);
+}
+.protocol-name { font-size: 1rem; font-weight: 700; }
+.protocol-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+.protocol-status {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #064e3b;
+  color: #6ee7b7;
+}

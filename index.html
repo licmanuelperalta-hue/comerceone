@@ -6,7 +6,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0b0c10">
-  <title>COMERCE ONE — POS Terminal v8.4</title>
+  <title>COMERCE ONE — POS Terminal v8.5</title>
   <link rel="manifest" href="manifest.json">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
@@ -369,12 +369,13 @@
       letter-spacing: 6px;
     }
 
-    .pin-dots { display: flex; justify-content: center; margin: 10px 0; }
-    .pin-dot {
-      width: 16px; height: 16px; border-radius: 50%;
-      border: 2px solid #475569; margin: 0 7px;
+    .auth-dots { display: flex; justify-content: center; margin: 10px 0; }
+    .auth-dot {
+      width: 15px; height: 15px; border-radius: 50%;
+      border: 2px solid #475569; margin: 0 6px;
     }
-    .pin-dot.filled { background: #d4af37; border-color: #d4af37; }
+    .auth-dot.filled { background: #d4af37; border-color: #d4af37; }
+    .auth-dot.hidden { display: none; }
 
     .pin-pad {
       width: 100%;
@@ -483,7 +484,7 @@
             <div class="brand-sub">Comercio, Transporte y Servicios</div>
           </div>
         </div>
-        <span style="font-size:11px;color:#94a3b8;">v8.4 POS</span>
+        <span style="font-size:11px;color:#94a3b8;">v8.5 POS</span>
       </header>
 
       <nav class="tabs">
@@ -504,7 +505,7 @@
           <button type="button" class="protocol-card" data-protocol="M0 - 201.1 Offline Preauth">
             <div>
               <div class="protocol-name">201.1 Offline Preauth</div>
-              <div class="protocol-sub">M0 · Preautorización fuera de línea</div>
+              <div class="protocol-sub">M0 · Autorización 4 o 6 dígitos</div>
             </div>
             <span class="protocol-status">M0</span>
           </button>
@@ -512,7 +513,7 @@
           <button type="button" class="protocol-card" data-protocol="M0 - 201.3 Offline">
             <div>
               <div class="protocol-name">201.3 Offline</div>
-              <div class="protocol-sub">M0 · Transacción fuera de línea</div>
+              <div class="protocol-sub">M0 · Autorización 4 o 6 dígitos</div>
             </div>
             <span class="protocol-status">M0</span>
           </button>
@@ -520,7 +521,7 @@
           <button type="button" class="protocol-card" data-protocol="M0 - 201.5 Offline Venta Forzada">
             <div>
               <div class="protocol-name">201.5 Offline Venta Forzada</div>
-              <div class="protocol-sub">M0 · Captura forzada fuera de línea</div>
+              <div class="protocol-sub">M0 · Autorización 4 o 6 dígitos</div>
             </div>
             <span class="protocol-status">M0</span>
           </button>
@@ -546,7 +547,7 @@
           <button type="button" class="protocol-card" data-protocol="M1 - Online 101.5 Preauth (4 o 6 dígitos)">
             <div>
               <div class="protocol-name">Online 101.5 Online Preauth</div>
-              <div class="protocol-sub">M1 · Preautorización 4 o 6 dígitos</div>
+              <div class="protocol-sub">M1 · Autorización 4 o 6 dígitos</div>
             </div>
             <span class="protocol-status">M1</span>
           </button>
@@ -554,7 +555,7 @@
           <button type="button" class="protocol-card" data-protocol="M1 - 101.8 Online PIN/Contactless/CVV2">
             <div>
               <div class="protocol-name">101.8 Online PIN/Contactless/CVV2</div>
-              <div class="protocol-sub">M1 · Pago en línea PIN, NFC o CVV2</div>
+              <div class="protocol-sub">M1 · Autorización 4 dígitos</div>
             </div>
             <span class="protocol-status">M1</span>
           </button>
@@ -635,7 +636,7 @@
           </label>
           <button type="button" id="saveConfigBtn" class="save-btn">Guardar configuración</button>
           <p class="hint">
-            COMERCE ONE v8.4 para terminales POS Android. Incluye protocolos M0/M1 y copia rápida de ticket para PrinterHelper.
+            COMERCE ONE v8.5 para terminales POS Android. Incluye protocolos M0/M1, autorización de 4 o 6 dígitos y copia rápida para PrinterHelper.
           </p>
         </div>
       </section>
@@ -673,35 +674,41 @@
         </div>
 
         <div class="modal-actions">
-          <button type="button" id="continueToPinBtn" class="btn-action btn-primary" disabled>Continuar al NIP</button>
+          <button type="button" id="continueToAuthBtn" class="btn-action btn-primary" disabled>Continuar a Autorización</button>
           <button type="button" id="cancelCardBtn" class="btn-action btn-cancel">Cancelar</button>
         </div>
       </div>
 
-      <div id="stepPin" class="flow-step">
-        <div id="pinProtocolTag" class="flow-sub">M0 - 201.1 Offline Preauth</div>
-        <div id="pinAmountTag" class="flow-amount">$0.00</div>
-        <h3>Ingrese su NIP</h3>
-        <p id="pinCardSummary" class="flow-sub">Tarjeta: VISA DEBITO **** 3711</p>
-        <div class="pin-dots" id="pinDots">
-          <span class="pin-dot"></span>
-          <span class="pin-dot"></span>
-          <span class="pin-dot"></span>
-          <span class="pin-dot"></span>
+      <div id="stepAuth" class="flow-step">
+        <div id="authProtocolTag" class="flow-sub">M0 - 201.1 Offline Preauth</div>
+        <div id="authAmountTag" class="flow-amount">$0.00</div>
+        <h3>Ingrese su Autorización</h3>
+        <p id="authRuleHint" class="flow-sub">4 o 6 dígitos</p>
+        <p id="authCardSummary" class="flow-sub">Tarjeta: VISA DEBITO **** 3711</p>
+        <div class="auth-dots" id="authDots">
+          <span class="auth-dot"></span>
+          <span class="auth-dot"></span>
+          <span class="auth-dot"></span>
+          <span class="auth-dot"></span>
+          <span class="auth-dot"></span>
+          <span class="auth-dot"></span>
         </div>
-        <div class="pin-pad" id="pinPad">
-          <button type="button" class="pin-key" data-pin="1">1</button>
-          <button type="button" class="pin-key" data-pin="2">2</button>
-          <button type="button" class="pin-key" data-pin="3">3</button>
-          <button type="button" class="pin-key" data-pin="4">4</button>
-          <button type="button" class="pin-key" data-pin="5">5</button>
-          <button type="button" class="pin-key" data-pin="6">6</button>
-          <button type="button" class="pin-key" data-pin="7">7</button>
-          <button type="button" class="pin-key" data-pin="8">8</button>
-          <button type="button" class="pin-key" data-pin="9">9</button>
-          <button type="button" class="pin-key" data-pin-action="cancel" style="color:#fca5a5;">X</button>
-          <button type="button" class="pin-key" data-pin="0">0</button>
-          <button type="button" class="pin-key" data-pin-action="back">&larr;</button>
+        <div class="pin-pad" id="authPad">
+          <button type="button" class="pin-key" data-auth="1">1</button>
+          <button type="button" class="pin-key" data-auth="2">2</button>
+          <button type="button" class="pin-key" data-auth="3">3</button>
+          <button type="button" class="pin-key" data-auth="4">4</button>
+          <button type="button" class="pin-key" data-auth="5">5</button>
+          <button type="button" class="pin-key" data-auth="6">6</button>
+          <button type="button" class="pin-key" data-auth="7">7</button>
+          <button type="button" class="pin-key" data-auth="8">8</button>
+          <button type="button" class="pin-key" data-auth="9">9</button>
+          <button type="button" class="pin-key" data-auth-action="cancel" style="color:#fca5a5;">X</button>
+          <button type="button" class="pin-key" data-auth="0">0</button>
+          <button type="button" class="pin-key" data-auth-action="back">&larr;</button>
+        </div>
+        <div class="modal-actions" id="confirmAuthWrap" style="display:none;">
+          <button type="button" id="confirmAuthBtn" class="btn-action btn-primary" disabled>Confirmar Autorización</button>
         </div>
       </div>
 
@@ -716,9 +723,9 @@
       <div id="stepDeclined" class="flow-step">
         <div class="result-icon">X</div>
         <h3 style="color:#f87171;">Operación Rechazada</h3>
-        <p class="flow-sub">Código [55]: NIP incorrecto</p>
+        <p class="flow-sub">Código [55]: Autorización incorrecta</p>
         <div class="modal-actions">
-          <button type="button" id="retryPinBtn" class="btn-action btn-primary">Reintentar NIP</button>
+          <button type="button" id="retryAuthBtn" class="btn-action btn-primary">Reintentar Autorización</button>
           <button type="button" id="closeDeclinedBtn" class="btn-action btn-cancel">Cancelar</button>
         </div>
       </div>
@@ -767,11 +774,11 @@
       }
 
       var cents = "";
-      var currentPin = "";
+      var currentAuth = "";
+      var authConfig = { min: 4, max: 6, flexible: true };
       var currentCard = { brand: "VISA", type: "DEBITO", last4: "3711" };
       var lastSale = null;
       var isReprintModal = false;
-      var isAndroid = /Android/i.test(navigator.userAgent || "");
 
       var config = { studentName: "Caja 01", webhookUrl: "", autoPrintRawBT: false };
       var salesHistory = [];
@@ -799,8 +806,22 @@
       var webhookUrlInput = document.getElementById("webhookUrlInput");
       var autoPrintRawBtInput = document.getElementById("autoPrintRawBtInput");
       var cardLast4Input = document.getElementById("cardLast4Input");
-      var continueToPinBtn = document.getElementById("continueToPinBtn");
-      var pinCardSummary = document.getElementById("pinCardSummary");
+      var continueToAuthBtn = document.getElementById("continueToAuthBtn");
+      var authCardSummary = document.getElementById("authCardSummary");
+      var authRuleHint = document.getElementById("authRuleHint");
+      var confirmAuthWrap = document.getElementById("confirmAuthWrap");
+      var confirmAuthBtn = document.getElementById("confirmAuthBtn");
+
+      function getAuthRule(protocol) {
+        var p = String(protocol || "");
+        if (p.indexOf("101.1") !== -1 || p.indexOf("101.8") !== -1) {
+          return { min: 4, max: 4, flexible: false, label: "Código de 4 dígitos" };
+        }
+        if (p.indexOf("101.3") !== -1) {
+          return { min: 6, max: 6, flexible: false, label: "Código de 6 dígitos" };
+        }
+        return { min: 4, max: 6, flexible: true, label: "Código de 4 o 6 dígitos" };
+      }
 
       function pad2(n) {
         return n < 10 ? "0" + n : String(n);
@@ -1063,7 +1084,7 @@
 
       cardLast4Input.addEventListener("input", function () {
         cardLast4Input.value = cardLast4Input.value.replace(/[^0-9]/g, "").slice(0, 4);
-        continueToPinBtn.disabled = cardLast4Input.value.length !== 4;
+        continueToAuthBtn.disabled = cardLast4Input.value.length !== 4;
       });
 
       payBtn.addEventListener("click", function () {
@@ -1072,52 +1093,73 @@
         document.getElementById("cardProtocolTag").textContent = payMode.value;
         document.getElementById("cardAmountTag").textContent = formatCurrency(amountNum);
         cardLast4Input.value = "";
-        continueToPinBtn.disabled = true;
+        continueToAuthBtn.disabled = true;
         showFlowStep("stepCard", false);
       });
 
-      continueToPinBtn.addEventListener("click", function () {
+      function setupAuthScreen() {
+        authConfig = getAuthRule(payMode.value);
+        currentAuth = "";
+        authRuleHint.textContent = authConfig.label;
+        confirmAuthWrap.style.display = authConfig.flexible ? "block" : "none";
+        confirmAuthBtn.disabled = true;
+        updateAuthDots();
+      }
+
+      continueToAuthBtn.addEventListener("click", function () {
         if (cardLast4Input.value.length !== 4) return;
         currentCard.last4 = cardLast4Input.value;
         var amountNum = parseInt(cents || "0", 10) / 100;
-        document.getElementById("pinProtocolTag").textContent = payMode.value;
-        document.getElementById("pinAmountTag").textContent = formatCurrency(amountNum);
-        pinCardSummary.textContent = "Tarjeta: " + currentCard.brand + " " + currentCard.type + " **** " + currentCard.last4;
-        currentPin = "";
-        updatePinDots();
-        showFlowStep("stepPin", false);
+        document.getElementById("authProtocolTag").textContent = payMode.value;
+        document.getElementById("authAmountTag").textContent = formatCurrency(amountNum);
+        authCardSummary.textContent = "Tarjeta: " + currentCard.brand + " " + currentCard.type + " **** " + currentCard.last4;
+        setupAuthScreen();
+        showFlowStep("stepAuth", false);
       });
 
       document.getElementById("cancelCardBtn").addEventListener("click", function () {
         modal.className = "modal";
       });
 
-      function updatePinDots() {
-        var dots = document.querySelectorAll("#pinDots .pin-dot");
+      function updateAuthDots() {
+        var dots = document.querySelectorAll("#authDots .auth-dot");
         for (var i = 0; i < dots.length; i++) {
-          dots[i].className = i < currentPin.length ? "pin-dot filled" : "pin-dot";
+          if (i >= authConfig.max) {
+            dots[i].className = "auth-dot hidden";
+          } else {
+            dots[i].className = i < currentAuth.length ? "auth-dot filled" : "auth-dot";
+          }
+        }
+        if (authConfig.flexible) {
+          confirmAuthBtn.disabled = !(currentAuth.length === 4 || currentAuth.length === 6);
         }
       }
 
-      var pinKeys = document.querySelectorAll("#pinPad .pin-key");
-      for (var pk = 0; pk < pinKeys.length; pk++) {
-        pinKeys[pk].addEventListener("click", function () {
-          var action = this.getAttribute("data-pin-action");
-          var val = this.getAttribute("data-pin");
+      confirmAuthBtn.addEventListener("click", function () {
+        if (currentAuth.length === 4 || currentAuth.length === 6) {
+          runServerProcess(currentAuth);
+        }
+      });
+
+      var authKeys = document.querySelectorAll("#authPad .pin-key");
+      for (var ak = 0; ak < authKeys.length; ak++) {
+        authKeys[ak].addEventListener("click", function () {
+          var action = this.getAttribute("data-auth-action");
+          var val = this.getAttribute("data-auth");
           if (action === "cancel") {
             modal.className = "modal";
             return;
           }
           if (action === "back") {
-            currentPin = currentPin.slice(0, -1);
-            updatePinDots();
+            currentAuth = currentAuth.slice(0, -1);
+            updateAuthDots();
             return;
           }
-          if (val && currentPin.length < 4) {
-            currentPin += val;
-            updatePinDots();
-            if (currentPin.length === 4) {
-              setTimeout(function () { runServerProcess(currentPin); }, 200);
+          if (val && currentAuth.length < authConfig.max) {
+            currentAuth += val;
+            updateAuthDots();
+            if (currentAuth.length === authConfig.max) {
+              setTimeout(function () { runServerProcess(currentAuth); }, 200);
             }
           }
         });
@@ -1146,7 +1188,7 @@
         }
       }
 
-      function runServerProcess(pinCode) {
+      function runServerProcess(authInput) {
         showFlowStep("stepServer", false);
         var logBox = document.getElementById("serverLog");
         var bar = document.getElementById("serverProgress");
@@ -1157,13 +1199,13 @@
         heading.textContent = "Leyendo chip EMV...";
 
         var arqc = generateHex(16);
-        var authCode = String(Math.floor(100000 + Math.random() * 900000));
-        var isDeclined = pinCode === "0000";
+        var authCode = authInput || String(Math.floor(100000 + Math.random() * 900000));
+        var isDeclined = authInput === "0000" || authInput === "000000";
 
         var steps = [
           { pct: "25%", head: "Leyendo chip EMV...", text: "> " + currentCard.brand + " ****" + currentCard.last4 + " (" + payMode.value + ")" },
           { pct: "50%", head: "Cifrando transacción...", text: "> ARQC: " + arqc },
-          { pct: "75%", head: "Conectando al servidor...", text: "> TX ISO 8583 [MTI 0200] · PIN cifrado" },
+          { pct: "75%", head: "Conectando al servidor...", text: "> TX ISO 8583 [MTI 0200] · Autorización cifrada" },
           { pct: "95%", head: "Esperando respuesta...", text: "> Validando autorización con banco emisor..." }
         ];
 
@@ -1185,7 +1227,7 @@
           if (isDeclined) {
             var errLine = document.createElement("div");
             errLine.className = "log-err";
-            errLine.textContent = "> RX [55] DECLINED · NIP INCORRECTO";
+            errLine.textContent = "> RX [55] DECLINED · AUTORIZACIÓN INCORRECTA";
             logBox.appendChild(errLine);
             setTimeout(function () { showFlowStep("stepDeclined", false); }, 600);
             return;
@@ -1240,10 +1282,9 @@
         nextStep();
       }
 
-      document.getElementById("retryPinBtn").addEventListener("click", function () {
-        currentPin = "";
-        updatePinDots();
-        showFlowStep("stepPin", false);
+      document.getElementById("retryAuthBtn").addEventListener("click", function () {
+        setupAuthScreen();
+        showFlowStep("stepAuth", false);
       });
 
       document.getElementById("closeDeclinedBtn").addEventListener("click", function () {
@@ -1299,7 +1340,7 @@
 
       document.getElementById("exportCsvBtn").addEventListener("click", function () {
         if (!salesHistory.length) return alert("No hay ventas para exportar.");
-        var lines = ["Fecha,Operador,Transaccion,AuthCode,Tarjeta,Monto"];
+        var lines = ["Fecha,Operador,Transaccion,Autorizacion,Tarjeta,Monto"];
         for (var i = 0; i < salesHistory.length; i++) {
           var s = salesHistory[i];
           lines.push('"' + s.fecha + '","' + s.alumno + '",' + s.folio + ',' + (s.authCode || "") + ',"' + (s.cardBrand || "VISA") + ' ****' + (s.cardLast4 || "3711") + '",' + Number(s.montoNumero || 0).toFixed(2));

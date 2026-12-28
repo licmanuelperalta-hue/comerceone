@@ -6,7 +6,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0b0c10">
-  <title>COMERCE ONE — POS Terminal v8.5</title>
+  <title>COMERCE ONE — POS Terminal v8.6</title>
   <link rel="manifest" href="manifest.json">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
@@ -313,8 +313,10 @@
       border: 1px solid #353945;
       width: 100%;
       max-width: 350px;
+      max-height: 92vh;
+      overflow-y: auto;
       border-radius: 18px;
-      padding: 20px;
+      padding: 18px;
       text-align: center;
     }
 
@@ -354,19 +356,31 @@
       border-color: #d4af37;
     }
 
-    .card-input-wrap { width: 100%; text-align: left; margin: 6px 0 10px; }
+    .card-input-wrap { width: 100%; text-align: left; margin: 6px 0 8px; }
     .card-input-wrap label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px; font-weight: 600; }
-    .card-last4-input {
+    .card-num-input {
       width: 100%;
       background: #0b0c10;
       color: #f8fafc;
       border: 1px solid #353945;
       border-radius: 10px;
       padding: 11px;
-      font-size: 22px;
+      font-size: 18px;
       font-weight: 800;
       text-align: center;
-      letter-spacing: 6px;
+      letter-spacing: 2px;
+    }
+    .card-exp-input {
+      width: 100%;
+      background: #0b0c10;
+      color: #f8fafc;
+      border: 1px solid #353945;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 18px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 4px;
     }
 
     .auth-dots { display: flex; justify-content: center; margin: 10px 0; }
@@ -425,8 +439,24 @@
       margin: 8px 0;
       white-space: pre-wrap;
       line-height: 1.35;
-      max-height: 220px;
+      max-height: 190px;
       overflow-y: auto;
+    }
+
+    .email-box {
+      width: 100%;
+      margin: 4px 0 8px;
+      text-align: left;
+    }
+    .email-input {
+      width: 100%;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 13px;
+      margin-bottom: 6px;
     }
 
     .modal-actions { width: 100%; margin-top: 6px; }
@@ -437,6 +467,7 @@
     }
     .btn-action:disabled { opacity: 0.45; }
     .btn-primary { background: #d4af37; color: #0b0c10; }
+    .btn-email { background: #7c3aed; color: #fff; }
     .btn-rawbt { background: #059669; color: #fff; }
     .btn-copy { background: #2563eb; color: #fff; }
     .btn-web-print { background: #0f172a; color: #fff; }
@@ -484,7 +515,7 @@
             <div class="brand-sub">Comercio, Transporte y Servicios</div>
           </div>
         </div>
-        <span style="font-size:11px;color:#94a3b8;">v8.5 POS</span>
+        <span style="font-size:11px;color:#94a3b8;">v8.6 POS</span>
       </header>
 
       <nav class="tabs">
@@ -636,7 +667,7 @@
           </label>
           <button type="button" id="saveConfigBtn" class="save-btn">Guardar configuración</button>
           <p class="hint">
-            COMERCE ONE v8.5 para terminales POS Android. Incluye protocolos M0/M1, autorización de 4 o 6 dígitos y copia rápida para PrinterHelper.
+            COMERCE ONE v8.6 para terminales POS Android. Incluye captura de tarjeta completa, vencimiento, envío de ticket por correo y copia rápida para PrinterHelper.
           </p>
         </div>
       </section>
@@ -669,8 +700,13 @@
         </div>
 
         <div class="card-input-wrap">
-          <label for="cardLast4Input">Últimos 4 dígitos de la tarjeta</label>
-          <input id="cardLast4Input" class="card-last4-input" type="tel" maxlength="4" placeholder="3711" autocomplete="off">
+          <label for="cardNumberInput">Número de tarjeta (15 o 16 dígitos)</label>
+          <input id="cardNumberInput" class="card-num-input" type="tel" maxlength="19" placeholder="0000 0000 0000 0000" autocomplete="off">
+        </div>
+
+        <div class="card-input-wrap">
+          <label for="cardExpInput">Fecha de vencimiento (MM/AA)</label>
+          <input id="cardExpInput" class="card-exp-input" type="tel" maxlength="5" placeholder="12/28" autocomplete="off">
         </div>
 
         <div class="modal-actions">
@@ -734,6 +770,12 @@
         <h3 id="modalTitle" style="color:#059669;">Operación Aprobada</h3>
         <p id="modalStatus" style="font-size:12px; color:#475569; margin-top:4px;"></p>
         <pre id="ticketPreview" class="ticket"></pre>
+
+        <div class="email-box">
+          <input id="clientEmailInput" class="email-input" type="email" placeholder="Correo del cliente (ej. cliente@correo.com)">
+          <button type="button" id="sendEmailBtn" class="btn-action btn-email">Enviar ticket por correo</button>
+        </div>
+
         <div class="modal-actions">
           <button type="button" id="copyTicketBtn" class="btn-action btn-copy">Copiar texto del ticket</button>
           <button type="button" id="printRawBtBtn" class="btn-action btn-rawbt">Imprimir en Interna (RawBT)</button>
@@ -776,7 +818,7 @@
       var cents = "";
       var currentAuth = "";
       var authConfig = { min: 4, max: 6, flexible: true };
-      var currentCard = { brand: "VISA", type: "DEBITO", last4: "3711" };
+      var currentCard = { brand: "VISA", type: "DEBITO", last4: "3711", exp: "12/28" };
       var lastSale = null;
       var isReprintModal = false;
 
@@ -805,12 +847,14 @@
       var studentNameInput = document.getElementById("studentNameInput");
       var webhookUrlInput = document.getElementById("webhookUrlInput");
       var autoPrintRawBtInput = document.getElementById("autoPrintRawBtInput");
-      var cardLast4Input = document.getElementById("cardLast4Input");
+      var cardNumberInput = document.getElementById("cardNumberInput");
+      var cardExpInput = document.getElementById("cardExpInput");
       var continueToAuthBtn = document.getElementById("continueToAuthBtn");
       var authCardSummary = document.getElementById("authCardSummary");
       var authRuleHint = document.getElementById("authRuleHint");
       var confirmAuthWrap = document.getElementById("confirmAuthWrap");
       var confirmAuthBtn = document.getElementById("confirmAuthBtn");
+      var clientEmailInput = document.getElementById("clientEmailInput");
 
       function getAuthRule(protocol) {
         var p = String(protocol || "");
@@ -907,6 +951,7 @@
         var brand = sale.cardBrand || "VISA";
         var type = sale.cardType || "DEBITO";
         var last4 = sale.cardLast4 || "3711";
+        var exp = sale.cardExp ? " VENCE: " + sale.cardExp : "";
 
         return [
           "          COMERCE ONE",
@@ -914,7 +959,7 @@
           "Comercio, Transporte y Servicios",
           "            Mexico",
           "--------------------------------",
-          brand + " " + type + " ****" + last4,
+          brand + " " + type + " ****" + last4 + exp,
           type + "/BANCOPPEL/" + brand,
           "Autorizacion: " + (sale.authCode || "203644"),
           "Transaccion: " + sale.folio,
@@ -943,6 +988,7 @@
         var brand = sale.cardBrand || "VISA";
         var type = sale.cardType || "DEBITO";
         var last4 = sale.cardLast4 || "3711";
+        var exp = sale.cardExp ? " VENCE: " + sale.cardExp : "";
 
         var bytes = [];
         function add(arr) {
@@ -957,7 +1003,7 @@
         add(strToBytes("Soluciones Integrales en\nComercio, Transporte y Servicios\nMexico\n--------------------------------\n"));
         add([0x1B, 0x61, 0x00]);
         add(strToBytes(
-          brand + " " + type + " ****" + last4 + "\n" +
+          brand + " " + type + " ****" + last4 + exp + "\n" +
           type + "/BANCOPPEL/" + brand + "\n" +
           "Autorizacion: " + (sale.authCode || "203644") + "\n" +
           "Transaccion: " + sale.folio + "\n" +
@@ -1030,6 +1076,51 @@
         }
       }
 
+      function sendTicketByEmail() {
+        if (!lastSale) return;
+        var email = (clientEmailInput.value || "").replace(/^\s+|\s+$/g, "");
+        if (!email || email.indexOf("@") === -1) {
+          alert("Ingresa un correo electrónico válido.");
+          clientEmailInput.focus();
+          return;
+        }
+        var subject = "Comprobante COMERCE ONE - Transacción #" + lastSale.folio;
+        var body = ticketPreview.textContent || buildTicketText(lastSale);
+        var mailtoUrl = "mailto:" + encodeURIComponent(email) +
+          "?subject=" + encodeURIComponent(subject) +
+          "&body=" + encodeURIComponent(body);
+        window.location.href = mailtoUrl;
+        modalStatus.textContent = "Abriendo app de correo para " + email;
+      }
+
+      function validateCardForm() {
+        var digits = cardNumberInput.value.replace(/[^0-9]/g, "");
+        var expVal = cardExpInput.value;
+        var validNum = digits.length >= 15 && digits.length <= 16;
+        var validExp = /^(0[1-9]|1[0-2])\/\d{2}$/.test(expVal);
+        continueToAuthBtn.disabled = !(validNum && validExp);
+      }
+
+      cardNumberInput.addEventListener("input", function () {
+        var digits = cardNumberInput.value.replace(/[^0-9]/g, "").slice(0, 16);
+        var parts = [];
+        for (var i = 0; i < digits.length; i += 4) {
+          parts.push(digits.slice(i, i + 4));
+        }
+        cardNumberInput.value = parts.join(" ");
+        validateCardForm();
+      });
+
+      cardExpInput.addEventListener("input", function () {
+        var digits = cardExpInput.value.replace(/[^0-9]/g, "").slice(0, 4);
+        if (digits.length >= 3) {
+          cardExpInput.value = digits.slice(0, 2) + "/" + digits.slice(2);
+        } else {
+          cardExpInput.value = digits;
+        }
+        validateCardForm();
+      });
+
       var tabBtns = document.querySelectorAll(".tab-btn");
       for (var t = 0; t < tabBtns.length; t++) {
         tabBtns[t].addEventListener("click", function () {
@@ -1082,17 +1173,13 @@
         });
       }
 
-      cardLast4Input.addEventListener("input", function () {
-        cardLast4Input.value = cardLast4Input.value.replace(/[^0-9]/g, "").slice(0, 4);
-        continueToAuthBtn.disabled = cardLast4Input.value.length !== 4;
-      });
-
       payBtn.addEventListener("click", function () {
         isReprintModal = false;
         var amountNum = parseInt(cents || "0", 10) / 100;
         document.getElementById("cardProtocolTag").textContent = payMode.value;
         document.getElementById("cardAmountTag").textContent = formatCurrency(amountNum);
-        cardLast4Input.value = "";
+        cardNumberInput.value = "";
+        cardExpInput.value = "";
         continueToAuthBtn.disabled = true;
         showFlowStep("stepCard", false);
       });
@@ -1107,12 +1194,14 @@
       }
 
       continueToAuthBtn.addEventListener("click", function () {
-        if (cardLast4Input.value.length !== 4) return;
-        currentCard.last4 = cardLast4Input.value;
+        var digits = cardNumberInput.value.replace(/[^0-9]/g, "");
+        if (digits.length < 15 || !/^(0[1-9]|1[0-2])\/\d{2}$/.test(cardExpInput.value)) return;
+        currentCard.last4 = digits.slice(-4);
+        currentCard.exp = cardExpInput.value;
         var amountNum = parseInt(cents || "0", 10) / 100;
         document.getElementById("authProtocolTag").textContent = payMode.value;
         document.getElementById("authAmountTag").textContent = formatCurrency(amountNum);
-        authCardSummary.textContent = "Tarjeta: " + currentCard.brand + " " + currentCard.type + " **** " + currentCard.last4;
+        authCardSummary.textContent = "Tarjeta: " + currentCard.brand + " " + currentCard.type + " **** " + currentCard.last4 + " (" + currentCard.exp + ")";
         setupAuthScreen();
         showFlowStep("stepAuth", false);
       });
@@ -1203,7 +1292,7 @@
         var isDeclined = authInput === "0000" || authInput === "000000";
 
         var steps = [
-          { pct: "25%", head: "Leyendo chip EMV...", text: "> " + currentCard.brand + " ****" + currentCard.last4 + " (" + payMode.value + ")" },
+          { pct: "25%", head: "Leyendo chip EMV...", text: "> " + currentCard.brand + " ****" + currentCard.last4 + " VENCE " + currentCard.exp },
           { pct: "50%", head: "Cifrando transacción...", text: "> ARQC: " + arqc },
           { pct: "75%", head: "Conectando al servidor...", text: "> TX ISO 8583 [MTI 0200] · Autorización cifrada" },
           { pct: "95%", head: "Esperando respuesta...", text: "> Validando autorización con banco emisor..." }
@@ -1249,6 +1338,7 @@
               cardBrand: currentCard.brand,
               cardType: currentCard.type,
               cardLast4: currentCard.last4,
+              cardExp: currentCard.exp,
               montoNumero: parseInt(cents || "0", 10) / 100,
               propina: 0,
               estado: "APROBADA",
@@ -1260,6 +1350,7 @@
             safeSet(STORAGE_HISTORY, JSON.stringify(salesHistory));
 
             modalTitle.textContent = "Operación Aprobada";
+            clientEmailInput.value = "";
             ticketPreview.textContent = buildTicketText(sale);
             showFlowStep("stepTicket", true);
 
@@ -1330,6 +1421,7 @@
               lastSale = sale;
               modalTitle.textContent = "Reimpresión " + sale.folio;
               modalStatus.textContent = sale.synced ? "Sincronizado en Sheets" : "Registro local";
+              clientEmailInput.value = "";
               ticketPreview.textContent = buildTicketText(sale);
               showFlowStep("stepTicket", true);
             });
@@ -1340,10 +1432,10 @@
 
       document.getElementById("exportCsvBtn").addEventListener("click", function () {
         if (!salesHistory.length) return alert("No hay ventas para exportar.");
-        var lines = ["Fecha,Operador,Transaccion,Autorizacion,Tarjeta,Monto"];
+        var lines = ["Fecha,Operador,Transaccion,Autorizacion,Tarjeta,Vencimiento,Monto"];
         for (var i = 0; i < salesHistory.length; i++) {
           var s = salesHistory[i];
-          lines.push('"' + s.fecha + '","' + s.alumno + '",' + s.folio + ',' + (s.authCode || "") + ',"' + (s.cardBrand || "VISA") + ' ****' + (s.cardLast4 || "3711") + '",' + Number(s.montoNumero || 0).toFixed(2));
+          lines.push('"' + s.fecha + '","' + s.alumno + '",' + s.folio + ',' + (s.authCode || "") + ',"' + (s.cardBrand || "VISA") + ' ****' + (s.cardLast4 || "3711") + '","' + (s.cardExp || "") + '",' + Number(s.montoNumero || 0).toFixed(2));
         }
         var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
         var url = URL.createObjectURL(blob);
@@ -1373,6 +1465,7 @@
         alert("Configuración guardada.");
       });
 
+      document.getElementById("sendEmailBtn").addEventListener("click", sendTicketByEmail);
       document.getElementById("printRawBtBtn").addEventListener("click", function () { printViaRawBT(lastSale); });
       document.getElementById("copyTicketBtn").addEventListener("click", copyTicketText);
       document.getElementById("printWebBtn").addEventListener("click", function () { window.print(); });
